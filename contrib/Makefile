@@ -115,6 +115,28 @@ UNPACK_DIR = $(patsubst %.tar,%,$(basename $(notdir $<)))
 APPLY = (cd $(UNPACK_DIR) && patch -fp1) <
 MOVE = mv $(UNPACK_DIR) $@ && touch $@
 
+# Rust helpers
+CARGO := $(shell command -v cargo 2> /dev/null)
+
+VENDOR_TAR_COMMAND = $(shell if tar --version 2>/dev/null | grep -q "GNU"; then \
+    echo 'tar -zcf "../../$${name}.tar.gz" vendor --transform "s,vendor,$${name},"'; \
+  else \
+    echo 'tar -zcf "../../$${name}.tar.gz" -s ",^vendor,$${name}," vendor'; \
+  fi)
+
+cargo_vendor_archive = \
+	TMP_DIR=.tmp-$$( basename $1) ; \
+	rm -rf $${TMP_DIR} ; \
+	mkdir $${TMP_DIR} ; \
+	tar xf "$1" -C $${TMP_DIR} ; \
+	cd $${TMP_DIR}/* ; \
+	$(CARGO) vendor --locked --respect-source-config; \
+	name=$$(basename `pwd`)-vendor ; \
+	eval $(VENDOR_TAR_COMMAND) ; \
+	cd ../.. ; \
+	rm -rf $${TMP_DIR} ; \
+	mv $${name}.tar.gz $(TARBALLS)/ ;
+
 # Per-package build rules
 include $(SRC)/*/Makefile
 
