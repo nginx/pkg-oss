@@ -134,6 +134,7 @@ ${HOME}/.abuild/abuild-key.rsa: | ${HOME}/.abuild
 ${HOME}/.abuild/abuild.conf: ${HOME}/.abuild/abuild-key.rsa | ${HOME}/.abuild
 	echo PACKAGER_PRIVKEY=\"${HOME}/.abuild/abuild-key.rsa\" > ${HOME}/.abuild/abuild.conf
 	echo "PACKAGER=\"$(PACKAGE_VENDOR)\"" >> ${HOME}/.abuild/abuild.conf
+	echo "REPODEST=\"${HOME}/packages\"" >> ${HOME}/.abuild/abuild.conf
 
 list-base:
 	@printf "%-20s\t%s\n" nginx $(BASE_VERSION)-$(BASE_RELEASE)
