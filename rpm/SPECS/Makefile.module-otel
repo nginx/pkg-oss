@@ -35,6 +35,9 @@ BuildRequires: pkgconfig(re2) pkgconfig(libcares)
 %if 0%{?suse_version}
 BuildRequires: grpc-devel protobuf-devel
 %endif
+%if 0%{?amzn}
+BuildRequires: grpc-devel protobuf-devel grpc-plugins
+%endif
 endef
 export MODULE_DEFINITIONS_otel
 
@@ -50,7 +53,7 @@ export CXXFLAGS="%{optflags}"
 export LDFLAGS="%{?build_ldflags}"
 
 cd %{bdir} \&\& mkdir prebuilt
-%if ! 0%{defined suse_version}
+%if ! 0%{defined suse_version} \&\& ! 0%{defined amzn}
 cd %{bdir}/abseil-cpp-$(ABSEIL_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	cmake \
 	-DCMAKE_CXX_STANDARD=17 \
@@ -127,6 +130,10 @@ cd %{bdir}/opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION) \&\& mkdir build \&\& 
 	../ \&\& \
 	make $$_make_opts install || \
 exit 1
+%if 0%{defined amzn}
+cd %{bdir}/nginx-otel-$(NGINX_OTEL_GITHASH) \&\& \
+	sed -i.bak 's,protobuf REQUIRED,Protobuf MODULE REQUIRED,g' CMakeLists.txt
+%endif
 endef
 export MODULE_PREBUILD_otel
 
