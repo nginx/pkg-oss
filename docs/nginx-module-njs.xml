@@ -5,6 +5,18 @@
 <change_log title="nginx_module_njs">
 
 
+<changes apply="nginx-module-njs" ver="1.0.3" rev="1" basever="1.31.11"
+         date="2026-12-10" time="10:02:00 -0800"
+         packager="Nginx Packaging &lt;nginx-packaging@f5.com&gt;">
+<change>
+<para>
+njs updated to 1.0.3
+</para>
+</change>
+
+</changes>
+
+
 <changes apply="nginx-module-njs" ver="1.0.2" rev="1" basever="1.31.11"
          date="2026-12-02" time="10:09:31 -0800"
          packager="Nginx Packaging &lt;nginx-packaging@f5.com&gt;">
