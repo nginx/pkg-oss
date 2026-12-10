@@ -25,7 +25,7 @@ PACKAGER?=	Nginx Packaging <nginx-packaging@f5.com>
 
 TARBALL?=	https://nginx.org/download/nginx-$(VERSION).tar.gz
 
-TARBALL_NJS?=	https://github.com/nginx/njs/archive/refs/tags/${VERSION_NJS}.tar.gz
+TARBALL_NJS?=	https://github.com/nginx/njs/releases/download/${VERSION_NJS}/njs-${VERSION_NJS}.tar.gz
 
 BASE_MAKEFILES=	alpine/Makefile \
 		debian/Makefile \
