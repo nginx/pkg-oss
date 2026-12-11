@@ -1,0 +1,72 @@
+Match gRPC 1.86.0's Bazel compile graph for grpc and grpc++ with
+--define=grpc_no_xds=true and --//:disable_grpc_rls=true. The generated CMake
+source lists otherwise include the optional dependencies even when their
+registration is disabled. Keep sources shared with non-xDS code, such as
+the xDS transport used by the channel factory and the ORCA messages.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -50,6 +50,7 @@
+ option(gRPC_BUILD_TESTS "Build tests" OFF)
+ option(gRPC_BUILD_CODEGEN "Build codegen" ON)
+ option(gRPC_DOWNLOAD_ARCHIVES "Download archives for empty 3rd party directories" ON)
++option(gRPC_BUILD_WITHOUT_XDS_RLS "Build grpc and grpc++ without xDS and RLS" OFF)
+ 
+ set(gRPC_INSTALL_default ON)
+ if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+@@ -3195,6 +3196,37 @@
+   src/core/xds/xds_client/xds_client.cc
+ )
+ 
++if(gRPC_BUILD_WITHOUT_XDS_RLS)
++  get_target_property(_grpc_sources grpc SOURCES)
++  list(FILTER _grpc_sources EXCLUDE REGEX "^src/core/xds/")
++  list(FILTER _grpc_sources EXCLUDE REGEX "^src/core/(load_balancing/(rls|xds)|resolver/(google_c2p|xds))/")
++  list(FILTER _grpc_sources EXCLUDE REGEX "^src/core/credentials/(call/(gcp_service_account_identity|jwt_token_file)|transport/xds)/")
++  list(FILTER _grpc_sources EXCLUDE REGEX "^src/core/(ext/filters/(gcp_authentication|rbac|stateful_session)|filter/(composite|ext_proc))/")
++  list(FILTER _grpc_sources EXCLUDE REGEX "^src/core/ext/upb(defs)?-gen/(envoy|udpa|grpc/lookup|xds/(annotations|core|type))/")
++  list(FILTER _grpc_sources EXCLUDE REGEX "^src/core/ext/upb(defs)?-gen/google/api/(annotations[.]|expr/|httpbody[.])")
++  list(REMOVE_ITEM _grpc_sources
++    src/core/credentials/call/call_creds_registry_init.cc
++    src/core/credentials/call/jwt_util.cc
++    src/core/credentials/transport/channel_creds_registry_init.cc
++    src/core/ext/upbdefs-gen/google/api/http.upbdefs.c
++    src/core/ext/upbdefs-gen/google/rpc/status.upbdefs.c
++    src/core/ext/upbdefs-gen/validate/validate.upbdefs.c
++    src/core/handshaker/http_connect/xds_http_proxy_mapper.cc
++    src/core/lib/security/authorization/grpc_authorization_engine.cc
++    src/core/lib/security/authorization/matchers.cc
++    src/core/lib/security/authorization/rbac_policy.cc
++    src/core/server/xds_server_config_fetcher.cc
++    src/core/util/gcp_metadata_query.cc
++    src/core/util/matchers.cc
++    src/core/util/uuid_v4.cc
++  )
++  # channel_factory.cc uses this transport even in the non-xDS build.
++  list(APPEND _grpc_sources src/core/xds/grpc/xds_transport_grpc.cc)
++  set_property(TARGET grpc PROPERTY SOURCES ${_grpc_sources})
++  target_compile_definitions(grpc PRIVATE GRPC_NO_XDS GRPC_NO_RLS)
++  unset(_grpc_sources)
++endif()
++
+ target_compile_features(grpc PUBLIC cxx_std_17)
+ 
+ set_target_properties(grpc PROPERTIES
+@@ -5070,6 +5102,17 @@
+   ${gRPC_UPB_GEN_DUPL_SRC}
+ )
+ 
++if(gRPC_BUILD_WITHOUT_XDS_RLS)
++  get_target_property(_grpcxx_sources grpc++ SOURCES)
++  list(REMOVE_ITEM _grpcxx_sources
++    src/cpp/client/xds_credentials.cc
++    src/cpp/server/xds_server_builder.cc
++    src/cpp/server/xds_server_credentials.cc
++  )
++  set_property(TARGET grpc++ PROPERTY SOURCES ${_grpcxx_sources})
++  unset(_grpcxx_sources)
++endif()
++
+ target_compile_features(grpc++ PUBLIC cxx_std_17)
+ 
+ set_target_properties(grpc++ PROPERTIES

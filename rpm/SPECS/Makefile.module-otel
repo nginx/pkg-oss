@@ -27,6 +27,7 @@ MODULE_SOURCES_otel=	nginx-otel-$(NGINX_OTEL_VERSION)-$(NGINX_OTEL_GITHASH).tar.
 
 MODULE_PATCHES_otel=	$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch \
 				$(CONTRIB)/src/grpc/grpc-cmake-minimal-install.patch \
+				$(CONTRIB)/src/grpc/grpc-cmake-no-xds-rls.patch \
 				$(CONTRIB)/src/protobuf/protobuf-cmake-cpp-only.patch
 
 MODULE_CONFARGS_otel=	--add-dynamic-module=nginx-otel-$(NGINX_OTEL_GITHASH)/
@@ -92,7 +93,6 @@ cd %{bdir}/grpc-$(GRPC_VERSION) \&\& \
 	rm -rf third_party/grpc-proto \&\& \
 	mv %{bdir}/grpc-proto-$(GRPC_PROTO_VERSION) third_party/grpc-proto \&\& \
 cd %{bdir}/grpc-$(GRPC_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	CXXFLAGS="%{optflags} -DGRPC_NO_XDS -DGRPC_NO_RLS" \
 	cmake \
 	-DCMAKE_CXX_STANDARD=17 \
 	-DCMAKE_CXX_EXTENSIONS=OFF \
@@ -119,6 +119,7 @@ cd %{bdir}/grpc-$(GRPC_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	-DgRPC_BUILD_GRPC_CPP_PLUGIN=ON \
 	-DgRPC_BUILD_GRPCPP_OTEL_PLUGIN=OFF \
 	-DgRPC_INSTALL_MINIMAL=ON \
+	-DgRPC_BUILD_WITHOUT_XDS_RLS=ON \
 	-DBUILD_SHARED_LIBS=OFF \
 	../ \&\& \
 	cmake --build . --parallel "$$_nproc" --target grpc++ grpc_cpp_plugin \&\& \
