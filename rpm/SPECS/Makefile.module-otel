@@ -26,7 +26,8 @@ MODULE_SOURCES_otel+=	abseil-cpp-$(ABSEIL_CPP_VERSION).tar.gz \
 				grpc-proto-$(GRPC_PROTO_VERSION).tar.gz \
 				protobuf-$(PROTOBUF_VERSION).tar.gz
 
-MODULE_PATCHES_otel=	$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch
+MODULE_PATCHES_otel=	$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch \
+				$(CONTRIB)/src/grpc/grpc-cmake-minimal-install.patch
 endif
 
 include $(foreach dep,$(MODULE_CONTRIB_DEPS_otel),$(CONTRIB)/src/$(dep)/version)
@@ -119,9 +120,11 @@ cd %{bdir}/grpc-$(GRPC_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	-DgRPC_BUILD_TESTS=OFF \
 	-DgRPC_BUILD_GRPC_CPP_PLUGIN=ON \
 	-DgRPC_BUILD_GRPCPP_OTEL_PLUGIN=OFF \
+	-DgRPC_INSTALL_MINIMAL=ON \
 	-DBUILD_SHARED_LIBS=OFF \
 	../ \&\& \
-	make $$_make_opts install
+	cmake --build . --parallel "$$_nproc" --target grpc++ grpc_cpp_plugin \&\& \
+	cmake --install . || exit 1
 %endif
 cd %{bdir}/opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	cmake \
