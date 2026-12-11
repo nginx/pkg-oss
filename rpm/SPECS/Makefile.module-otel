@@ -25,7 +25,8 @@ MODULE_SOURCES_otel=	nginx-otel-$(NGINX_OTEL_VERSION)-$(NGINX_OTEL_GITHASH).tar.
 				opentelemetry-proto-$(OPENTELEMETRY_PROTO_VERSION).tar.gz \
 				protobuf-$(PROTOBUF_VERSION).tar.gz
 
-MODULE_PATCHES_otel=	$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch
+MODULE_PATCHES_otel=	$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch \
+				$(CONTRIB)/src/grpc/grpc-cmake-minimal-install.patch
 
 MODULE_CONFARGS_otel=	--add-dynamic-module=nginx-otel-$(NGINX_OTEL_GITHASH)/
 
@@ -115,9 +116,11 @@ cd %{bdir}/grpc-$(GRPC_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	-DgRPC_BUILD_TESTS=OFF \
 	-DgRPC_BUILD_GRPC_CPP_PLUGIN=ON \
 	-DgRPC_BUILD_GRPCPP_OTEL_PLUGIN=OFF \
+	-DgRPC_INSTALL_MINIMAL=ON \
 	-DBUILD_SHARED_LIBS=OFF \
 	../ \&\& \
-	make $$_make_opts install
+	cmake --build . --parallel "$$_nproc" --target grpc++ grpc_cpp_plugin \&\& \
+	cmake --install . || exit 1
 %endif
 cd %{bdir}/opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	cmake \

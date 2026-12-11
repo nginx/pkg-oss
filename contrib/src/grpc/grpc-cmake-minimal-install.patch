@@ -1,0 +1,59 @@
+Build grpc++ and grpc_cpp_plugin explicitly, then install their libraries
+and CMake exports without requiring unrelated archives to be built.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -57,6 +57,7 @@
+ endif()
+ set(gRPC_INSTALL ${gRPC_INSTALL_default} CACHE BOOL
+     "Generate installation target")
++option(gRPC_INSTALL_MINIMAL "Skip installing libraries outside grpc++ and grpc_cpp_plugin" OFF)
+ 
+ # Providers for third-party dependencies (gRPC_*_PROVIDER properties):
+ # "module": build the dependency using sources from git submodule (under third_party)
+@@ -4071,4 +4072,4 @@
+ 
+-if(gRPC_INSTALL)
++if(gRPC_INSTALL AND NOT gRPC_INSTALL_MINIMAL)
+   install(TARGETS grpc_unsecure EXPORT gRPCTargets
+     RUNTIME DESTINATION ${gRPC_INSTALL_BINDIR}
+@@ -5423,4 +5424,4 @@
+ 
+-if(gRPC_INSTALL)
++if(gRPC_INSTALL AND NOT gRPC_INSTALL_MINIMAL)
+   install(TARGETS grpc++_alts EXPORT gRPCTargets
+     RUNTIME DESTINATION ${gRPC_INSTALL_BINDIR}
+@@ -5495,4 +5496,4 @@
+ 
+-if(gRPC_INSTALL)
++if(gRPC_INSTALL AND NOT gRPC_INSTALL_MINIMAL)
+   install(TARGETS grpc++_error_details EXPORT gRPCTargets
+     RUNTIME DESTINATION ${gRPC_INSTALL_BINDIR}
+@@ -5579,4 +5580,4 @@
+ 
+-if(gRPC_INSTALL)
++if(gRPC_INSTALL AND NOT gRPC_INSTALL_MINIMAL)
+   install(TARGETS grpc++_reflection EXPORT gRPCTargets
+     RUNTIME DESTINATION ${gRPC_INSTALL_BINDIR}
+@@ -6105,4 +6106,4 @@
+ 
+-if(gRPC_INSTALL)
++if(gRPC_INSTALL AND NOT gRPC_INSTALL_MINIMAL)
+   install(TARGETS grpc++_unsecure EXPORT gRPCTargets
+     RUNTIME DESTINATION ${gRPC_INSTALL_BINDIR}
+@@ -6539,4 +6540,4 @@
+ 
+-if(gRPC_INSTALL)
++if(gRPC_INSTALL AND NOT gRPC_INSTALL_MINIMAL)
+   install(TARGETS grpc_authorization_provider EXPORT gRPCTargets
+     RUNTIME DESTINATION ${gRPC_INSTALL_BINDIR}
+@@ -57679,6 +57680,9 @@
+ # Function to generate pkg-config files.
+ function(generate_pkgconfig name description version requires requires_private
+                             libs libs_private output_filename)
++  if(gRPC_INSTALL_MINIMAL AND output_filename MATCHES "_unsecure[.]pc$")
++    return()
++  endif()
+   set(PC_NAME "${name}")
+   set(PC_DESCRIPTION "${description}")
+   set(PC_VERSION "${version}")
