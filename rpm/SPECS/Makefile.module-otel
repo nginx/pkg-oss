@@ -27,7 +27,8 @@ MODULE_SOURCES_otel+=	abseil-cpp-$(ABSEIL_CPP_VERSION).tar.gz \
 				protobuf-$(PROTOBUF_VERSION).tar.gz
 
 MODULE_PATCHES_otel=	$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch \
-				$(CONTRIB)/src/grpc/grpc-cmake-minimal-install.patch
+				$(CONTRIB)/src/grpc/grpc-cmake-minimal-install.patch \
+				$(CONTRIB)/src/protobuf/protobuf-cmake-cpp-only.patch
 endif
 
 include $(foreach dep,$(MODULE_CONTRIB_DEPS_otel),$(CONTRIB)/src/$(dep)/version)
@@ -86,6 +87,7 @@ cd %{bdir}/protobuf-$(PROTOBUF_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	-Dprotobuf_BUILD_SHARED_LIBS=OFF \
 	-Dprotobuf_BUILD_PROTOC_BINARIES=ON \
 	-Dprotobuf_BUILD_LIBPROTOC=ON \
+	-Dprotobuf_PROTOC_CPP_ONLY=ON \
 	-Dprotobuf_WITH_ZLIB=OFF \
 	-Dprotobuf_LOCAL_DEPENDENCIES_ONLY=ON \
 	../ \&\& \
