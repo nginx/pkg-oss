@@ -1,105 +1,70 @@
 MODULES+=	otel
 
-MODULE_SUMMARY_otel=	OpenTelemetry dynamic module
-
-MODULE_CONTRIB_DEPS_otel=	nginx-otel \
-				abseil-cpp \
-				grpc \
-				opentelemetry-cpp \
-				opentelemetry-proto \
-				protobuf
-
-include $(foreach dep,$(MODULE_CONTRIB_DEPS_otel),$(CONTRIB)/src/$(dep)/version)
-
 MODULE_VERSION_otel=	$(NGINX_OTEL_VERSION)
 MODULE_RELEASE_otel=	1
 
 MODULE_VERSION_PREFIX_otel=$(MODULE_TARGET_PREFIX)
 
-MODULE_SOURCES_otel=    nginx-otel-$(NGINX_OTEL_VERSION)-$(NGINX_OTEL_GITHASH).tar.gz \
-            abseil-cpp-$(ABSEIL_CPP_VERSION).tar.gz \
-            grpc-$(GRPC_VERSION).tar.gz \
-            opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION).tar.gz \
-            opentelemetry-proto-$(OPENTELEMETRY_PROTO_VERSION).tar.gz \
-            protobuf-$(PROTOBUF_VERSION).tar.gz
-
-MODULE_PATCHES_otel=	$(CONTRIB)/src/abseil-cpp/b957f0ccd00481cd4fd663d8320aa02ae0564f18.patch \
-						$(CONTRIB)/src/abseil-cpp/4500c2fada4e952037c59bd65e8be1ba0b29f21e.patch \
-						$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch
-
 MODULE_CONFARGS_otel=	--add-dynamic-module=$(MODSRC_PREFIX)nginx-otel-$(NGINX_OTEL_GITHASH)/
 
-MODULE_BUILD_DEPENDS_otel=,cmake,libre2-dev,libc-ares-dev,pkg-config
+MODULE_SUMMARY_otel=	OpenTelemetry dynamic module
+
+MODULE_PATCHES_otel=
+
+OTEL_USE_SYSTEM_PACKAGES ?= ${shell \
+	. /etc/os-release 2>/dev/null; \
+	minver=; \
+	case "$$ID" in \
+	debian) \
+		minver=13 \
+		;; \
+	ubuntu) \
+		minver=26.04 \
+		;; \
+	esac; \
+	[ -n "$$minver" ] && \
+	dpkg --compare-versions "$$VERSION_ID" ge "$$minver" && \
+	echo yes}
+
+ifeq ($(OTEL_USE_SYSTEM_PACKAGES),yes)
+MODULE_CONTRIB_DEPS_otel=	nginx-otel
+
+include $(foreach dep,$(MODULE_CONTRIB_DEPS_otel),$(CONTRIB)/src/$(dep)/version)
+
+MODULE_SOURCES_otel=	nginx-otel-$(NGINX_OTEL_VERSION)-$(NGINX_OTEL_GITHASH).tar.gz
+MODULE_BUILD_DEPENDS_otel=,cmake,opentelemetry-cpp-dev,opentelemetry-proto,libprotobuf-dev,libgrpc++-dev,protobuf-compiler-grpc
 
 define MODULE_PREBUILD_otel
 	set -ex \&\& \
-	export PATH=$$builddir/prebuilt/bin/:$$$$PATH \&\& \
-	export CMAKE_PREFIX_PATH=$$builddir/prebuilt/ \&\& \
-	cd $$(BUILDDIR_nginx)/extra/abseil-cpp-$(ABSEIL_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	cmake \
-		-DCMAKE_CXX_STANDARD=17 \
-		-DCMAKE_CXX_EXTENSIONS=OFF \
-		-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
-		-DCMAKE_POLICY_DEFAULT_CMP0063=NEW \
-		-DCMAKE_PREFIX_PATH=$$(BUILDDIR_nginx)/extra/prebuilt/ \
-		-DCMAKE_INSTALL_PREFIX:STRING=$$(BUILDDIR_nginx)/extra/prebuilt/ \
-		-DCMAKE_INSTALL_LIBDIR:STRING=lib \
-		-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-		-DBUILD_TESTING=OFF \
-		-DWITH_BENCHMARK=OFF \
-		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
-		../ \&\& \
-	make -j$$(NUMJOBS) install \&\& \
-	cd $$(BUILDDIR_nginx)/extra/protobuf-$(PROTOBUF_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	cmake \
-		-DCMAKE_CXX_STANDARD=17 \
-		-DCMAKE_CXX_EXTENSIONS=OFF \
-		-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
-		-DCMAKE_POLICY_DEFAULT_CMP0063=NEW \
-		-DCMAKE_PREFIX_PATH=$$(BUILDDIR_nginx)/extra/prebuilt/ \
-		-DCMAKE_INSTALL_PREFIX:STRING=$$(BUILDDIR_nginx)/extra/prebuilt/ \
-		-DCMAKE_INSTALL_LIBDIR:STRING=lib \
-		-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-		-Dprotobuf_BUILD_TESTS=OFF \
-		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
-		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-		../cmake/ \&\& \
-	make -j$$(NUMJOBS) install \&\& \
-	cd $$(BUILDDIR_nginx)/extra/grpc-$(GRPC_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	CXXFLAGS="$$(CXXFLAGS) -Wno-error=format-security -DGRPC_NO_XDS -DGRPC_NO_RLS" \
-		cmake \
-		-DCMAKE_CXX_STANDARD=17 \
-		-DCMAKE_CXX_EXTENSIONS=OFF \
-		-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
-		-DCMAKE_POLICY_DEFAULT_CMP0063=NEW \
-		-DCMAKE_PREFIX_PATH=$$(BUILDDIR_nginx)/extra/prebuilt/ \
-		-DCMAKE_INSTALL_PREFIX:STRING=$$(BUILDDIR_nginx)/extra/prebuilt/ \
-		-DCMAKE_INSTALL_LIBDIR:STRING=lib \
-		-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-		-DgRPC_BUILD_GRPC_RUBY_PLUGIN=OFF \
-		-DgRPC_BUILD_GRPC_PYTHON_PLUGIN=OFF \
-		-DgRPC_BUILD_GRPC_PHP_PLUGIN=OFF \
-		-DgRPC_BUILD_GRPC_OBJECTIVE_C_PLUGIN=OFF \
-		-DgRPC_BUILD_GRPC_NODE_PLUGIN=OFF \
-		-DgRPC_BUILD_GRPC_CSHARP_PLUGIN=OFF \
-		-DgRPC_BUILD_CSHARP_EXT=OFF \
-		-DgRPC_BUILD_CODEGEN=ON \
-		-DgRPC_SSL_PROVIDER=package \
-		-DgRPC_ZLIB_PROVIDER=package \
-		-DgRPC_CARES_PROVIDER=package \
-		-DgRPC_ABSL_PROVIDER=package \
-		-DgRPC_PROTOBUF_PROVIDER=package \
-		-DgRPC_PROTOBUF_PACKAGE_TYPE=CONFIG \
-		-DgRPC_USE_PROTO_LITE=ON \
-		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
-		../ \&\& \
-	make -j$$(NUMJOBS) install \&\& \
+	cd $$(BUILDDIR_nginx)/extra/nginx-otel-$(NGINX_OTEL_GITHASH) \&\& \
+	sed -i.bak \
+		-e 's,find_package(protobuf REQUIRED),find_package(Protobuf MODULE REQUIRED),g' \
+		CMakeLists.txt
+endef
+
+define MODULE_ENV_otel
+NGX_OTEL_PROTO_DIR=/usr/include \
+NGX_OTEL_CMAKE_OPTS="-DNGX_OTEL_GRPC=package -DNGX_OTEL_SDK=package -DNGX_OTEL_PROTO_DIR=$$$$NGX_OTEL_PROTO_DIR"
+endef
+else
+MODULE_CONTRIB_DEPS_otel=	nginx-otel \
+				opentelemetry-cpp \
+				opentelemetry-proto
+
+include $(foreach dep,$(MODULE_CONTRIB_DEPS_otel),$(CONTRIB)/src/$(dep)/version)
+
+MODULE_SOURCES_otel=	nginx-otel-$(NGINX_OTEL_VERSION)-$(NGINX_OTEL_GITHASH).tar.gz \
+			opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION).tar.gz \
+			opentelemetry-proto-$(OPENTELEMETRY_PROTO_VERSION).tar.gz
+MODULE_BUILD_DEPENDS_otel=,cmake,libprotobuf-dev,libgrpc++-dev,protobuf-compiler-grpc
+
+define MODULE_PREBUILD_otel
+	set -ex \&\& \
 	cd $$(BUILDDIR_nginx)/extra/opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& \
- 	cmake \
+	cmake \
 		-DCMAKE_CXX_STANDARD=17 \
 		-DCMAKE_CXX_EXTENSIONS=OFF \
 		-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
-		-DCMAKE_POLICY_DEFAULT_CMP0063=NEW \
 		-DCMAKE_PREFIX_PATH=$$(BUILDDIR_nginx)/extra/prebuilt/ \
 		-DCMAKE_INSTALL_PREFIX:STRING=$$(BUILDDIR_nginx)/extra/prebuilt/ \
 		-DCMAKE_INSTALL_LIBDIR:STRING=lib \
@@ -111,15 +76,18 @@ define MODULE_PREBUILD_otel
 		../ \&\& \
 	$$(MAKE) -j$$(NUMJOBS) install || \
 	exit 1
+	cd $$(BUILDDIR_nginx)/extra/nginx-otel-$(NGINX_OTEL_GITHASH) \&\& \
+	sed -i.bak 's,protobuf REQUIRED,Protobuf MODULE REQUIRED,g' CMakeLists.txt
 endef
-export MODULE_PREBUILD_otel
 
 define MODULE_ENV_otel
-PATH=$$(BUILDDIR_nginx)/extra/prebuilt/bin/:$$$$PATH \
 NGX_OTEL_PROTO_DIR=$$(BUILDDIR_nginx)/extra/opentelemetry-proto-$(OPENTELEMETRY_PROTO_VERSION) \
 CMAKE_PREFIX_PATH=$$(BUILDDIR_nginx)/extra/prebuilt/ \
 NGX_OTEL_CMAKE_OPTS="-DNGX_OTEL_GRPC=package -DNGX_OTEL_SDK=package -DNGX_OTEL_PROTO_DIR=$$$$NGX_OTEL_PROTO_DIR"
 endef
+endif
+
+export MODULE_PREBUILD_otel
 export MODULE_ENV_otel
 
 define MODULE_PREINSTALL_otel

@@ -1,0 +1,90 @@
+Build a private protoc for nginx-otel with C++ code generation and external
+plugin support. Keep the upb runtime needed by libprotoc but skip the
+standalone upb generators and the built-in non-C++ language generators.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -35,4 +35,5 @@
+ option(protobuf_BUILD_PROTOBUF_BINARIES "Build protobuf libraries and protoc compiler" ON)
+ option(protobuf_BUILD_PROTOC_BINARIES "Build libprotoc and protoc compiler" ON)
++option(protobuf_PROTOC_CPP_ONLY "Build protoc with only the built-in C++ generator" OFF)
+ option(protobuf_BUILD_LIBPROTOBUF "Build libprotobuf" ON)
+ option(protobuf_BUILD_LIBPROTOC "Build libprotoc" OFF)
+@@ -329,7 +330,9 @@
+     if (NOT DEFINED protobuf_LIB_UPB)
+       set(protobuf_LIB_UPB libupb)
+     endif ()
+-    include(${protobuf_SOURCE_DIR}/cmake/upb_generators.cmake)
++    if (NOT protobuf_PROTOC_CPP_ONLY)
++      include(${protobuf_SOURCE_DIR}/cmake/upb_generators.cmake)
++    endif ()
+   endif ()
+   if (protobuf_BUILD_PROTOC_BINARIES)
+     include(${protobuf_SOURCE_DIR}/cmake/protoc.cmake)
+--- a/cmake/install.cmake
++++ b/cmake/install.cmake
+@@ -64,5 +64,5 @@
+     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT protoc
+     BUNDLE DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT protoc)
+-  if (protobuf_BUILD_LIBUPB)
++  if (protobuf_BUILD_LIBUPB AND NOT protobuf_PROTOC_CPP_ONLY)
+     foreach (generator upb upbdefs upb_minitable)
+       list(APPEND _protobuf_binaries protoc-gen-${generator})
+--- a/cmake/libprotoc.cmake
++++ b/cmake/libprotoc.cmake
+@@ -3,6 +3,10 @@
+ include(${protobuf_SOURCE_DIR}/src/file_lists.cmake)
+ include(${protobuf_SOURCE_DIR}/cmake/protobuf-configure-target.cmake)
+ 
++if (protobuf_PROTOC_CPP_ONLY)
++  list(FILTER libprotoc_srcs EXCLUDE REGEX "/compiler/(csharp|java|kotlin|objectivec|php|python|ruby|rust)/")
++endif ()
++
+ add_library(libprotoc ${protobuf_SHARED_OR_STATIC}
+   ${libprotoc_srcs}
+   ${libprotoc_hdrs}
+--- a/cmake/protoc.cmake
++++ b/cmake/protoc.cmake
+@@ -4,5 +4,8 @@
+ 
+ add_executable(protoc ${protoc_files} ${protobuf_version_rc_file})
++if (protobuf_PROTOC_CPP_ONLY)
++  target_compile_definitions(protoc PRIVATE PROTOC_CPP_ONLY)
++endif ()
+ target_link_libraries(protoc
+   libprotoc
+   libprotobuf
+--- a/src/google/protobuf/compiler/main.cc
++++ b/src/google/protobuf/compiler/main.cc
+@@ -8,6 +8,7 @@
+ #include "absl/log/initialize.h"
+ #include "google/protobuf/compiler/command_line_interface.h"
+ #include "google/protobuf/compiler/cpp/generator.h"
++#ifndef PROTOC_CPP_ONLY
+ #include "google/protobuf/compiler/csharp/csharp_generator.h"
+ #include "google/protobuf/compiler/java/generator.h"
+ #include "google/protobuf/compiler/kotlin/generator.h"
+@@ -18,6 +19,7 @@
+ #include "google/protobuf/compiler/ruby/rbs_generator.h"
+ #include "google/protobuf/compiler/ruby/ruby_generator.h"
+ #include "google/protobuf/compiler/rust/generator.h"
++#endif  // PROTOC_CPP_ONLY
+ #ifdef GOOGLE_PROTOBUF_RUNTIME_INCLUDE_BASE
+ #include "google/protobuf/compiler/code_generator_lite.h"
+ #endif
+@@ -61,6 +63,7 @@
+   cpp_generator.set_runtime_include_base(GOOGLE_PROTOBUF_RUNTIME_INCLUDE_BASE);
+ #endif
+ 
++#ifndef PROTOC_CPP_ONLY
+   // Proto2 Java
+   java::JavaGenerator java_generator;
+   cli.RegisterGenerator("--java_out", "--java_opt", &java_generator,
+@@ -114,6 +117,7 @@
+   rust::RustGenerator rust_generator;
+   cli.RegisterGenerator("--rust_out", "--rust_opt", &rust_generator,
+                         "Generate Rust sources.");
++#endif  // PROTOC_CPP_ONLY
+ #ifdef DISABLE_PROTOC_CONFIG
+   auto cleanup = internal::DisableAllowlistInternalOnly();
+ #endif  // DISABLE_PROTOC_CONFIG
