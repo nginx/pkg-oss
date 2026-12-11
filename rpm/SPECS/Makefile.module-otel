@@ -35,6 +35,10 @@ MODULE_CONFARGS_otel=	--add-dynamic-module=nginx-otel-$(NGINX_OTEL_GITHASH)/
 define MODULE_DEFINITIONS_otel
 BuildRequires: cmake
 BuildRequires: pkgconfig(re2) pkgconfig(libcares)
+%if ! 0%{defined suse_version} \&\& ! 0%{defined amzn}
+BuildRequires: ninja-build
+%define otel_cmake_generator -G Ninja
+%endif
 %if 0%{?suse_version}
 BuildRequires: grpc-devel protobuf-devel
 %endif
@@ -47,9 +51,6 @@ export MODULE_DEFINITIONS_otel
 define MODULE_PREBUILD_otel
 
 _nproc=`getconf _NPROCESSORS_ONLN`
-if [ $$_nproc -gt 1 ]; then
-	_make_opts="-j$$_nproc"
-fi
 
 export CFLAGS="%{optflags}"
 export CXXFLAGS="%{optflags}"
@@ -58,7 +59,7 @@ export LDFLAGS="%{?build_ldflags}"
 cd %{bdir} \&\& mkdir prebuilt
 %if ! 0%{defined suse_version} \&\& ! 0%{defined amzn}
 cd %{bdir}/abseil-cpp-$(ABSEIL_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	cmake \
+	cmake %{?otel_cmake_generator} \
 	-DCMAKE_CXX_STANDARD=17 \
 	-DCMAKE_CXX_EXTENSIONS=OFF \
 	-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
@@ -69,9 +70,9 @@ cd %{bdir}/abseil-cpp-$(ABSEIL_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& 
 	-DBUILD_TESTING=OFF \
 	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	../ \&\& \
-	make $$_make_opts install \&\& \
+	cmake --build . --parallel "$$_nproc" --target install \&\& \
 cd %{bdir}/protobuf-$(PROTOBUF_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	cmake \
+	cmake %{?otel_cmake_generator} \
 	-DCMAKE_CXX_STANDARD=17 \
 	-DCMAKE_CXX_EXTENSIONS=OFF \
 	-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
@@ -88,12 +89,12 @@ cd %{bdir}/protobuf-$(PROTOBUF_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	-Dprotobuf_WITH_ZLIB=OFF \
 	-Dprotobuf_LOCAL_DEPENDENCIES_ONLY=ON \
 	../ \&\& \
-	make $$_make_opts install \&\& \
+	cmake --build . --parallel "$$_nproc" --target install \&\& \
 cd %{bdir}/grpc-$(GRPC_VERSION) \&\& \
 	rm -rf third_party/grpc-proto \&\& \
 	mv %{bdir}/grpc-proto-$(GRPC_PROTO_VERSION) third_party/grpc-proto \&\& \
 cd %{bdir}/grpc-$(GRPC_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	cmake \
+	cmake %{?otel_cmake_generator} \
 	-DCMAKE_CXX_STANDARD=17 \
 	-DCMAKE_CXX_EXTENSIONS=OFF \
 	-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
@@ -126,7 +127,7 @@ cd %{bdir}/grpc-$(GRPC_VERSION) \&\& mkdir build \&\& cd build \&\& \
 	cmake --install . || exit 1
 %endif
 cd %{bdir}/opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION) \&\& mkdir build \&\& cd build \&\& \
-	cmake \
+	cmake %{?otel_cmake_generator} \
 	-DCMAKE_CXX_STANDARD=17 \
 	-DCMAKE_CXX_EXTENSIONS=OFF \
 	-DCMAKE_CXX_VISIBILITY_PRESET=hidden \
@@ -139,7 +140,7 @@ cd %{bdir}/opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION) \&\& mkdir build \&\& 
 	-DWITH_EXAMPLES=OFF \
 	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	../ \&\& \
-	make $$_make_opts install || \
+	cmake --build . --parallel "$$_nproc" --target install || \
 exit 1
 %if 0%{defined amzn}
 cd %{bdir}/nginx-otel-$(NGINX_OTEL_GITHASH) \&\& \
