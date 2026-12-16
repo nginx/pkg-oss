@@ -1,6 +1,7 @@
 MODULES+=	xslt
 
 MODULE_SUMMARY_xslt=	xslt dynamic module
+MODULE_LICENSE_xslt=	$(if $(filter plus,$(BASE_TARGET) $(MODULE_TARGET)),Proprietary (EULA included),BSD-2-Clause)
 
 MODULE_VERSION_xslt=	$(TARGET_VERSION)
 MODULE_RELEASE_xslt=	1

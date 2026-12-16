@@ -1,6 +1,7 @@
 MODULES+=	brotli
 
 MODULE_SUMMARY_brotli=	3rd-party brotli compression dynamic modules
+MODULE_LICENSE_brotli=	BSD-2-Clause
 
 MODULE_CONTRIB_DEPS_brotli=	ngx_brotli
 

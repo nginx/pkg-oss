@@ -1,6 +1,7 @@
 MODULES+=	auth-spnego
 
 MODULE_SUMMARY_auth_spnego=	3rd-party kerberos authentication dynamic module
+MODULE_LICENSE_auth_spnego=	BSD-2-Clause
 
 MODULE_CONTRIB_DEPS_auth-spnego=	spnego-http-auth-nginx-module
 

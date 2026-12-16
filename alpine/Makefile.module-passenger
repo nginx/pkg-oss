@@ -1,6 +1,7 @@
 MODULES+=	passenger
 
 MODULE_SUMMARY_passenger=	3rd-party Passenger dynamic module
+MODULE_LICENSE_passenger=	MIT AND BSL-1.0
 
 MODULE_CONTRIB_DEPS_passenger=	passenger
 

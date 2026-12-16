@@ -1,6 +1,7 @@
 MODULES+=	lua
 
 MODULE_SUMMARY_lua=	3rd-party Lua dynamic modules
+MODULE_LICENSE_lua=	BSD-2-Clause AND MIT
 
 MODULE_CONTRIB_DEPS_lua=	luajit2 \
 				ngx_devel_kit \

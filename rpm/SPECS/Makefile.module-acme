@@ -1,6 +1,7 @@
 MODULES+=	acme
 
 MODULE_SUMMARY_acme=	nginx-acme
+MODULE_LICENSE_acme=	Apache-2.0 AND MIT
 
 MODULE_CONTRIB_DEPS_acme=	nginx-acme
 
