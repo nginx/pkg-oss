@@ -1,0 +1,32 @@
+Use CMake's FindProtobuf module for distro packages without a Protobuf config.
+Ubuntu 22.04 also ships grpc++.pc and grpc_cpp_plugin but no gRPC CMake package.
+Prefer the gRPC CMake package when available and supply the same targets otherwise.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -21,7 +21,23 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+ 
+ if(NGX_OTEL_GRPC STREQUAL "package")
+-    find_package(protobuf REQUIRED)
+-    find_package(gRPC REQUIRED)
++    find_package(Protobuf MODULE REQUIRED)
++    find_package(gRPC CONFIG QUIET)
++    if(NOT gRPC_FOUND)
++        find_package(PkgConfig REQUIRED)
++        pkg_check_modules(GRPCPP REQUIRED IMPORTED_TARGET grpc++)
++
++        add_library(gRPC::grpc++ INTERFACE IMPORTED)
++        target_link_libraries(gRPC::grpc++ INTERFACE
++            PkgConfig::GRPCPP protobuf::libprotobuf)
++
++        find_program(GRPC_CPP_PLUGIN grpc_cpp_plugin)
++        if(NOT GRPC_CPP_PLUGIN)
++            message(FATAL_ERROR "grpc_cpp_plugin not found")
++        endif()
++        add_executable(gRPC::grpc_cpp_plugin IMPORTED)
++        set_target_properties(gRPC::grpc_cpp_plugin PROPERTIES
++            IMPORTED_LOCATION "${GRPC_CPP_PLUGIN}")
++    endif()
+ else()
+     include(FetchContent)
+ 
