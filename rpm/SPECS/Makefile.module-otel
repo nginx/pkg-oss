@@ -30,6 +30,8 @@ MODULE_PATCHES_otel=	$(CONTRIB)/src/grpc/grpc-cmake-no-re2.patch \
 				$(CONTRIB)/src/grpc/grpc-cmake-minimal-install.patch \
 				$(CONTRIB)/src/grpc/grpc-cmake-no-xds-rls.patch \
 				$(CONTRIB)/src/protobuf/protobuf-cmake-cpp-only.patch
+else ifeq ($(RPM_IS_AMZN),1)
+MODULE_PATCHES_otel=	$(CONTRIB)/src/nginx-otel/nginx-otel-grpc-pkgconfig.patch
 endif
 
 include $(foreach dep,$(MODULE_CONTRIB_DEPS_otel),$(CONTRIB)/src/$(dep)/version)
@@ -146,11 +148,7 @@ cd %{bdir}/opentelemetry-cpp-$(OPENTELEMETRY_CPP_VERSION) \&\& mkdir build \&\& 
 	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	../ \&\& \
 	make $$_make_opts install || \
-exit 1
-%if 0%{defined amzn}
-cd %{bdir}/nginx-otel-$(NGINX_OTEL_GITHASH) \&\& \
-	sed -i.bak 's,protobuf REQUIRED,Protobuf MODULE REQUIRED,g' CMakeLists.txt
-%endif
+ exit 1
 endef
 export MODULE_PREBUILD_otel
 
