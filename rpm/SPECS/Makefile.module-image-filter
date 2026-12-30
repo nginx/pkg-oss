@@ -1,6 +1,7 @@
 MODULES+=	image-filter
 
 MODULE_SUMMARY_image_filter=	image filter dynamic module
+MODULE_LICENSE_image_filter=	$(if $(filter plus,$(BASE_TARGET) $(MODULE_TARGET)),Proprietary (EULA included),BSD-2-Clause)
 
 MODULE_VERSION_image_filter=	$(TARGET_VERSION)
 MODULE_RELEASE_image_filter=	1

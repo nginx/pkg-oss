@@ -1,6 +1,7 @@
 MODULES+=	rtmp
 
 MODULE_SUMMARY_rtmp=	3rd-party RTMP dynamic module
+MODULE_LICENSE_rtmp=	BSD-2-Clause
 
 MODULE_CONTRIB_DEPS_rtmp=	nginx-rtmp-module
 

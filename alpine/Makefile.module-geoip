@@ -1,6 +1,7 @@
 MODULES+=	geoip
 
 MODULE_SUMMARY_geoip=	GeoIP dynamic modules
+MODULE_LICENSE_geoip=	$(if $(filter plus,$(BASE_TARGET) $(MODULE_TARGET)),Proprietary (EULA included),BSD-2-Clause)
 
 MODULE_VERSION_geoip=	$(TARGET_VERSION)
 MODULE_RELEASE_geoip=	1

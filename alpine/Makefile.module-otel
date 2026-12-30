@@ -1,6 +1,7 @@
 MODULES+=	otel
 
 MODULE_SUMMARY_otel=	OpenTelemetry dynamic module
+MODULE_LICENSE_otel=	Apache-2.0
 
 MODULE_VERSION_otel=	$(NGINX_OTEL_VERSION)
 MODULE_RELEASE_otel=	1

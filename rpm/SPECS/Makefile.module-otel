@@ -2,6 +2,9 @@ MODULES+=	otel
 
 MODULE_SUMMARY_otel=	OpenTelemetry dynamic module
 
+# Match the vendored gRPC and Protobuf build condition below.
+MODULE_LICENSE_otel=	Apache-2.0 %{!?suse_version:%{!?amzn:AND BSD-2-Clause AND BSD-3-Clause AND MIT}}
+
 MODULE_VERSION_otel=	$(NGINX_OTEL_VERSION)
 MODULE_RELEASE_otel=	1
 

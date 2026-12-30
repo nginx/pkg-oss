@@ -1,6 +1,7 @@
 MODULES+=	geoip2
 
 MODULE_SUMMARY_geoip2=	3rd-party GeoIP2 dynamic modules
+MODULE_LICENSE_geoip2=	BSD-2-Clause
 
 MODULE_CONTRIB_DEPS_geoip2=	ngx_http_geoip2_module
 

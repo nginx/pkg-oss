@@ -1,6 +1,7 @@
 MODULES+=	subs-filter
 
 MODULE_SUMMARY_subs_filter=	3rd-party substitution dynamic module
+MODULE_LICENSE_subs_filter=	BSD-2-Clause
 
 MODULE_CONTRIB_DEPS_subs-filter=	ngx_http_substitutions_filter_module
 

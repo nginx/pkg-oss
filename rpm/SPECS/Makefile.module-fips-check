@@ -1,6 +1,7 @@
 MODULES+=	fips-check
 
 MODULE_SUMMARY_fips_check=	3rd-party FIPS status check dynamic module
+MODULE_LICENSE_fips_check=	Apache-2.0
 
 MODULE_CONTRIB_DEPS_fips-check=	nginx-fips-check-module
 

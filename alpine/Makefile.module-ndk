@@ -1,6 +1,7 @@
 MODULES+=	ndk
 
 MODULE_SUMMARY_ndk=	3rd-party NDK dynamic module
+MODULE_LICENSE_ndk=	BSD-3-Clause
 
 MODULE_CONTRIB_DEPS_ndk=	ngx_devel_kit
 

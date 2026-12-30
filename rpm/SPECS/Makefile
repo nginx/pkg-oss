@@ -35,14 +35,14 @@ MODULE_SUMMARY_PREFIX=	NGINX Plus
 TARGET_VERSION=$(NGINX_PLUS_MAJOR_MINOR)
 MODULE_SUFFIX=-plus
 MODULE_PACKAGE_URL=	https://www.nginx.com/
-MODULE_PACKAGE_LICENSE=	Proprietary (EULA included)
 else
 MODULE_SUMMARY_PREFIX=	nginx
 TARGET_VERSION=$(BASE_VERSION)
 MODULE_PACKAGE_URL=	https://nginx.org/
-MODULE_PACKAGE_LICENSE=2-clause BSD-like license
 endif
 
+MODULE_LICENSE=$(or $(MODULE_LICENSE_$(call modname,$*)),\
+	$(if $(filter plus,$(MODULE_TARGET)),Proprietary (EULA included),2-clause BSD-like license))
 MODULE_SPEC_TEMPLATE=	nginx$(MODULE_SUFFIX)-module.spec.in
 MODULE_PACKAGE_PREFIX=nginx$(MODULE_SUFFIX)-module
 MODULE_TARGET_PREFIX=$(TARGET_VERSION)+
@@ -283,7 +283,7 @@ nginx-module-%.spec: nginx-module-%.rpm-changelog
 		-e "s#%%NAME%%#$${pkgname}#g" \
 		-e "s#%%PACKAGE_VENDOR%%#$(PACKAGE_VENDOR)#g" \
 		-e "s#%%MODULE_PACKAGE_URL%%#$(MODULE_PACKAGE_URL)#g" \
-		-e "s#%%MODULE_PACKAGE_LICENSE%%#$(MODULE_PACKAGE_LICENSE)#g" \
+		-e "s#%%MODULE_PACKAGE_LICENSE%%#$(MODULE_LICENSE)#g" \
 		-e "s#%%SUMMARY%%#$(MODULE_SUMMARY_PREFIX) $(MODULE_SUMMARY_$(call modname, $*))#g" \
 		-e "s#%%SHORT_SUMMARY%%#$(MODULE_SUMMARY_$(call modname, $*))#g" \
 		-e "s#%%TARGET_VERSION%%#$(TARGET_VERSION)#g" \

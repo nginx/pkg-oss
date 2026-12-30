@@ -42,6 +42,8 @@ MODULE_SUMMARY_PREFIX=NGINX Plus
 TARGET_VERSION=$(NGINX_PLUS_MAJOR_MINOR)
 endif
 
+MODULE_LICENSE=$(or $(MODULE_LICENSE_$(call modname,$*)),\
+	$(if $(filter plus,$(MODULE_TARGET)),Proprietary (EULA included),2-clause BSD-like license))
 MODULE_TARGET_PREFIX=$(TARGET_VERSION).
 
 ARCH=		$(shell uname -m)
@@ -238,6 +240,7 @@ abuild-module-%: $(BASE_SRC) .deps-module-%
 		-e 's#%%PACKAGE_VENDOR%%#$(PACKAGE_VENDOR)#g' \
 		-e "s#%%MODULE%%#$${module_asis}#g" \
 		-e "s#%%SUMMARY%%#$(MODULE_SUMMARY_PREFIX) $(MODULE_SUMMARY_$(call modname, $*))#g" \
+		-e 's#%%MODULE_LICENSE%%#$(MODULE_LICENSE)#g' \
 		-e "s#%%BASE_VERSION%%#$(BASE_VERSION)#g" \
 		-e "s#%%BASE_RELEASE%%#$(BASE_RELEASE)#g" \
 		-e 's#%%BASE_CONFIGURE_ARGS%%#$(BASE_CONFIGURE_ARGS)#g' \

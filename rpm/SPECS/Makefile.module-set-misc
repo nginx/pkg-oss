@@ -1,6 +1,7 @@
 MODULES+=	set-misc
 
 MODULE_SUMMARY_set_misc=	3rd-party set-misc dynamic module
+MODULE_LICENSE_set_misc=	BSD-2-Clause
 
 MODULE_CONTRIB_DEPS_set-misc=	ngx_devel_kit \
 				set-misc-nginx-module

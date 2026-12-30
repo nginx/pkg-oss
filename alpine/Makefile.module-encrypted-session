@@ -1,6 +1,7 @@
 MODULES+=	encrypted-session
 
 MODULE_SUMMARY_encrypted_session=	3rd-party encrypted session dynamic module
+MODULE_LICENSE_encrypted_session=	BSD-2-Clause
 
 MODULE_CONTRIB_DEPS_encrypted-session=	ngx_devel_kit \
 					encrypted-session-nginx-module
