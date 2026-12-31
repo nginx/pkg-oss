@@ -5,6 +5,19 @@
 <change_log title="nginx_module_headers_more">
 
 
+<changes apply="nginx-module-headers-more" ver="0.42" rev="1" basever="1.31.11"
+         date="2026-12-31" time="18:01:56 +0000"
+         packager="NGINX Packaging &lt;nginx-packaging@f5.com&gt;">
+
+<change>
+<para>
+Updated headers-more module to 0.42 release.
+</para>
+</change>
+
+</changes>
+
+
 <changes apply="nginx-module-headers-more" ver="0.41" rev="1" basever="1.31.11"
          date="2026-12-02" time="10:09:31 -0800"
          packager="Nginx Packaging &lt;nginx-packaging@f5.com&gt;">
